@@ -48,3 +48,24 @@ The first run command starts the prebuilt Hello World offline. The second rebuil
 - The archives include `BUILD-INFO.txt` with the compiler and tool checksums, plus upstream and bundled-tool license notices.
 - Both artifacts were tested with the prebuilt Hello World and with a fresh Bazel build from source. Bazel and AnTT caches, prechecked proof archives, and bootstrap intermediates are excluded. [Upstream cache considerations](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md#security-considerations)
 - The optional AnTT Mathlib benchmark corpus is available from the [upstream source tree](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib).
+
+## Build process and timing
+
+The compiler was built in Ubuntu 22.04 under WSL 2 on an Intel Core i7-11800H (8 cores, 16 threads) with about 33 GiB of memory visible to Linux. The bootstrap built AnTT for the musl target, used it to produce the initial Rattle compiler, then rebuilt the compiler through the self-hosting stages. [Upstream bootstrap instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source)
+
+| Step | Measured elapsed time |
+| --- | ---: |
+| First run, including musl target setup, until WSL shut down during Stage 1 | 42 min 55 s |
+| Resumed bootstrap through the final compiler, reusing local intermediates | 3 h 13 min 10 s |
+| **Combined build time across both runs** | **3 h 56 min 5 s** |
+| Post-build validation with the upstream `cat` example | 6 min 15 s |
+| Fresh Hello World build from the extracted Linux kit | 14 min 45 s |
+| Fresh Hello World build in the Docker container | 18 min 34 s |
+
+The combined build time excludes the gap between runs and the later verification steps. The benchmarks are measurements from this machine. The packager verified the prebuilt Hello World and a clean Bazel build in both environments. The Docker image also ran the prebuilt example with networking disabled.
+
+## Disclaimer
+
+Rattle Prebuilt is independent community packaging of Anthropic's Rattle research preview. The upstream project describes known verification limitations and says it has not undergone a security audit. Use these builds for experiments with trusted code. The upstream project advises against production use and verification of untrusted code. [Upstream security considerations](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md#security-considerations) · [Rattle threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md)
+
+The release artifacts are provided as is, without warranty, subject to the terms of the licenses and notices included in the archives. Successful smoke tests cover the bundled examples in the tested environments. [Upstream license](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/LICENSE)
