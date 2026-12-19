@@ -20,11 +20,27 @@ cd rattle-kit-3237c1496
 ./bin/hello
 ```
 
-The prebuilt program prints `Hello, world!` and runs offline. To view the source and rebuild it, run the following from the extracted kit.
+The prebuilt program runs offline and prints:
+
+```text
+Hello, world!
+```
+
+### Hello World source
+
+The kit includes this example at `rattle-hello/src/main.rt`.
+
+```rust
+#[unconfined]
+fn main() {
+    println!("Hello, world!");
+}
+```
+
+To rebuild and run the example, start from the extracted kit directory.
 
 ```bash
 cd rattle-hello
-cat src/main.rt
 ../bin/bazel run //:hello
 ```
 
