@@ -2,8 +2,6 @@
 
 An unofficial, prebuilt distribution of Anthropic's Rattle research preview for **x86-64 Linux with AVX2**, including WSL 2 on compatible hardware. It includes the Rattle compiler, matching source tree and standard library, Bazelisk, and a Hello World project. The bundled tools build Rattle programs without first bootstrapping the compiler.
 
-提供 Linux / WSL 2 压缩包和 Docker 镜像导出包。解压或导入后，可以先运行预编译 Hello World，再用包里的编译器从源码重编。
-
 ## Downloads
 
 | File | Use | Size |
