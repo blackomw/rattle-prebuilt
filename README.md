@@ -1,0 +1,50 @@
+# Rattle Prebuilt
+
+An unofficial, prebuilt distribution of Anthropic's Rattle research preview for **x86-64 Linux with AVX2**, including WSL 2 on compatible hardware. It includes the Rattle compiler, matching source tree and standard library, Bazelisk, and a Hello World project. The bundled tools build Rattle programs without first bootstrapping the compiler.
+
+提供 Linux / WSL 2 压缩包和 Docker 镜像导出包。解压或导入后，可以先运行预编译 Hello World，再用包里的编译器从源码重编。
+
+## Downloads
+
+| File | Use | Size |
+| --- | --- | ---: |
+| [Linux / WSL 2 kit](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-linux-amd64.tar.gz) | Extract and run on a compatible Linux system | 113 MiB |
+| [Docker image archive](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-docker-linux-amd64.tar.gz) | Load the image into Docker | 234 MiB |
+| [SHA256SUMS](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/SHA256SUMS) | Verify either downloaded archive | |
+
+Download the files from [Releases](https://github.com/blackomw/rattle-prebuilt/releases). Keep `SHA256SUMS` next to the downloaded archive and run `sha256sum --ignore-missing -c SHA256SUMS` in Linux or WSL.
+
+## Run on Linux or WSL 2
+
+```bash
+tar -xzf rattle-kit-3237c1496-linux-amd64.tar.gz
+cd rattle-kit-3237c1496
+./bin/hello
+```
+
+The prebuilt program prints `Hello, world!` and runs offline. To view the source and rebuild it, run the following from the extracted kit.
+
+```bash
+cd rattle-hello
+cat src/main.rt
+../bin/bazel run //:hello
+```
+
+The first build needs network access to download Bazel and its dependencies. It also checks the standard library. The upstream quick start calls for GCC, 16 GiB of memory, and about 10 GB of disk space. Bazelisk uses the bundled `.bazelversion`, which pins Bazel **9.3.1**. [Upstream quick start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#getting-started)
+
+## Run with Docker
+
+```bash
+docker load -i rattle-kit-3237c1496-docker-linux-amd64.tar.gz
+docker run --rm --network none rattle-kit:3237c1496
+docker run --rm rattle-kit:3237c1496 bazel run //:hello
+```
+
+The first run command starts the prebuilt Hello World offline. The second rebuilds and runs it from source. The image includes an Ubuntu 22.04 base and the build dependencies. It runs as a non-root user and targets `linux/amd64` with AVX2.
+
+## Build provenance
+
+- This kit uses upstream commit [`3237c1496bb7566637d2bacf51c67d8c984d4e56`](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56). Both final O3 bootstrap stages matched byte for byte.
+- The archives include `BUILD-INFO.txt` with the compiler and tool checksums, plus upstream and bundled-tool license notices.
+- Both artifacts were tested with the prebuilt Hello World and with a fresh Bazel build from source. Bazel and AnTT caches, prechecked proof archives, and bootstrap intermediates are excluded. [Upstream cache considerations](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md#security-considerations)
+- The optional AnTT Mathlib benchmark corpus is available from the [upstream source tree](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib).
