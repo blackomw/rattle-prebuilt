@@ -28,7 +28,7 @@ Hello, world!
 
 ### Hello World source
 
-The kit includes this example at `rattle-hello/src/main.rt`.
+The kit includes this example at `rattle-hello/src/main.rt`. Follow the [Hello World tutorial](examples/README.md) for the complete [Rattle project](examples/rattle-hello/) and the [AnTT arithmetic proofs](examples/antt-hello/src/Lib.antt).
 
 ```rust
 #[unconfined]

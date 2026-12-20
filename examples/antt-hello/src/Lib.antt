@@ -1,0 +1,12 @@
+from std.Nat use ℕ, add_comm, ◌+◌
+from std.Path use ◌≡◌, refl
+
+pub sum : ℕ
+sum = 2 + 3
+
+pub sum_is_five : sum ≡ 5
+unfolding sum
+sum_is_five = refl
+
+pub commutes : (n m : ℕ) → n + m ≡ m + n
+commutes n m = add_comm n m

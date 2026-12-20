@@ -1,0 +1,7 @@
+{
+  "name": "hello_proofs",
+  "src": "src",
+  "mounts": {
+    "std": "../rattle/antt/lib"
+  }
+}
