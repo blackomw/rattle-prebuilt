@@ -4,6 +4,8 @@
 
 这是 Anthropic Rattle 研究预览版的社区预编译发行包，适用于支持 AVX2 的 **x86-64 Linux**，也可以在符合条件的 WSL 2 环境中使用。包内有 Rattle 编译器、同版本源码和标准库、Bazelisk，以及可运行的 Hello World 项目。下面还提供了独立的 AnTT 证明教程。使用预编译工具包可以直接编译 Rattle 程序，省去编译器的自举过程。
 
+想先在线体验？打开 [Rattle Playground](https://tryrepo.dev/r/rattle/playground/)，查看 Rattle 和 AnTT 的示例与入门演示。下面也提供了完整的本地工具包和可运行示例，方便你下载后自己编译、检查证明。
+
 ## Hello World 入门
 
 先运行预编译的 Rattle 程序，再从源码重编。想了解 Rattle 所用的证明语言，可以接着用 AnTT 检查两个算术证明。
