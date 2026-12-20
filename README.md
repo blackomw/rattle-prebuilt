@@ -2,11 +2,46 @@
 
 An unofficial, prebuilt distribution of Anthropic's Rattle research preview for **x86-64 Linux with AVX2**, including WSL 2 on compatible hardware. It includes the Rattle compiler, matching source tree and standard library, Bazelisk, and a Hello World project. The bundled tools build Rattle programs without first bootstrapping the compiler.
 
-[Downloads](#downloads) · [Step-by-step tutorial](examples/README.md)
+[Downloads](#downloads) · [Run Hello World](#2-run-hello-world-with-rattle) · [Check the AnTT proofs](#3-check-your-first-antt-proofs)
 
 ## Hello World examples
 
-### Rattle program
+Run the bundled Rattle program, rebuild it from source, then check two arithmetic proofs with AnTT.
+
+### 1. Choose an environment
+
+#### Downloads
+
+| File | Use | Size |
+| --- | --- | ---: |
+| [Linux / WSL 2 kit](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-linux-amd64.tar.gz) | Extract and run on a compatible Linux system | 113 MiB |
+| [Docker image archive](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-docker-linux-amd64.tar.gz) | Load the image into Docker | 234 MiB |
+| [SHA256SUMS](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/SHA256SUMS) | Verify either downloaded archive | |
+
+Both builds target x86-64 Linux with AVX2. On Linux or WSL 2, place `SHA256SUMS` next to the archive you downloaded and verify it before use.
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+#### Set up on Linux or WSL 2
+
+Extract the Linux kit in your Linux filesystem, then open the extracted directory.
+
+```bash
+tar -xzf rattle-kit-3237c1496-linux-amd64.tar.gz
+cd rattle-kit-3237c1496
+```
+
+#### Load the Docker image
+
+Load the exported image. The image includes the compiler, standard library, Bazel tools, and build dependencies, and runs as a non-root user.
+
+```bash
+docker load -i rattle-kit-3237c1496-docker-linux-amd64.tar.gz
+```
+
+### 2. Run Hello World with Rattle
 
 ```rust
 #[unconfined]
@@ -15,29 +50,39 @@ fn main() {
 }
 ```
 
-Source and Bazel configuration are in [`examples/rattle-hello`](examples/rattle-hello/).
+`#[unconfined]` allows `main` to do I/O, including printing to the terminal. The source and Bazel configuration are in [`examples/rattle-hello`](examples/rattle-hello/).
 
 #### Run on Linux or WSL 2
 
-Download the Linux kit, then run the bundled executable. It prints `Hello, world!` offline.
+From the extracted kit directory, run the prebuilt program, then build and run the example from source.
 
 ```bash
-tar -xzf rattle-kit-3237c1496-linux-amd64.tar.gz
-cd rattle-kit-3237c1496
 ./bin/hello
-```
-
-From the same directory, rebuild and run the example with the included compiler.
-
-```bash
 (cd rattle-hello && ../bin/bazel run //:hello)
 ```
 
-The first build downloads Bazel and its dependencies and checks the standard library. The kit pins Bazel **9.3.1**. The upstream quick start calls for GCC, 16 GiB of memory, and about 10 GB of disk space. [Upstream quick start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#getting-started)
+To try a change, edit `rattle-hello/src/main.rt` in the extracted kit and rerun the Bazel command.
 
-### AnTT proofs
+#### Run with Docker
 
-This example proves that `2 + 3 = 5` by reduction and that addition commutes by applying the standard library's `add_comm` lemma.
+The first command runs the prebuilt program with networking disabled. The second rebuilds it with Bazel and runs the new executable.
+
+```bash
+docker run --rm --network none rattle-kit:3237c1496
+docker run --rm rattle-kit:3237c1496 bazel run //:hello
+```
+
+Both paths should print the same output.
+
+```text
+Hello, world!
+```
+
+The prebuilt program runs offline. The first source build needs network access to download Bazel and its dependencies, and also checks the standard library. The kit pins Bazel **9.3.1**. The upstream quick start recommends GCC, 16 GiB of memory, and about 10 GB of disk space. [Upstream quick start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#getting-started)
+
+### 3. Check your first AnTT proofs
+
+The [AnTT example](examples/antt-hello/src/Lib.antt) proves `2 + 3 = 5` and shows how to use an existing theorem to prove that addition commutes.
 
 ```text
 from std.Nat use ℕ, add_comm, ◌+◌
@@ -54,36 +99,45 @@ pub commutes : (n m : ℕ) → n + m ≡ m + n
 commutes n m = add_comm n m
 ```
 
-From the extracted kit directory, copy the [AnTT project](examples/antt-hello/) from this repository, then build the standalone checker with rustup and a C compiler. The kit includes the pinned AnTT source and standard library.
+`unfolding sum` lets the checker reduce `sum` to `5`, so `refl` establishes the equality. `commutes` applies the standard library's `add_comm` to any two natural numbers.
+
+Use the extracted Linux kit for this step. If you started with Docker, switch to a Linux or WSL 2 terminal and extract the Linux kit from Step 1. Install Git, [rustup](https://rustup.rs/), and a C compiler. The kit contains the matching AnTT source, standard library, and pinned Rust toolchain configuration. [Upstream AnTT build instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md#getting-started)
+
+From the extracted kit directory, copy the [proof project](examples/antt-hello/) and build the standalone tools. If you already have a matching AnTT build, skip the Cargo command and set `ANTT_TOOLS` to that build's executable directory.
 
 ```bash
 git clone https://github.com/blackomw/rattle-prebuilt.git
 cp -R rattle-prebuilt/examples/antt-hello .
-(cd rattle/antt && cargo build --locked --release -p antt)
-(cd antt-hello && ../rattle/antt/target/release/antt check --no-cache src)
+(cd rattle/antt && cargo build --locked --release -p antt -p antt-core)
+ANTT_TOOLS="$PWD/rattle/antt/target/release"
 ```
 
-The checker should admit **3 declarations with 0 rejected and 0 holes**. The [full tutorial](examples/README.md#3-check-your-first-antt-proofs) also shows how to evaluate `sum`, read a type error, and recheck a proof with `antt-core`.
-
-## Downloads
-
-| File | Use | Size |
-| --- | --- | ---: |
-| [Linux / WSL 2 kit](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-linux-amd64.tar.gz) | Extract and run on a compatible Linux system | 113 MiB |
-| [Docker image archive](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-docker-linux-amd64.tar.gz) | Load the image into Docker | 234 MiB |
-| [SHA256SUMS](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/SHA256SUMS) | Verify either downloaded archive | |
-
-Download the files from [Releases](https://github.com/blackomw/rattle-prebuilt/releases). Keep `SHA256SUMS` next to the downloaded archive and run `sha256sum --ignore-missing -c SHA256SUMS` in Linux or WSL.
-
-## Run with Docker
+Check the proofs and evaluate `sum`. Run these commands in the same shell.
 
 ```bash
-docker load -i rattle-kit-3237c1496-docker-linux-amd64.tar.gz
-docker run --rm --network none rattle-kit:3237c1496
-docker run --rm rattle-kit:3237c1496 bazel run //:hello
+(
+    cd antt-hello
+    "$ANTT_TOOLS/antt" check --no-cache src
+    "$ANTT_TOOLS/antt" nf --no-cache src/Lib.antt sum
+)
 ```
 
-The first run command starts the prebuilt Hello World offline. The second rebuilds and runs it from source. The image includes an Ubuntu 22.04 base and the build dependencies. It runs as a non-root user and targets `linux/amd64` with AVX2.
+The checker should admit **3 declarations with 0 rejected and 0 holes**. The normal form is five applications of `suc` to `zero`. Try changing the `5` in `sum_is_five` to `6` and rerunning the check to see a `TypeMismatch`. Restore `5` before continuing.
+
+### 4. Recheck a proof with antt-core
+
+Check the example with a fresh local cache, then ask the core checker to recheck the generated artifacts and show the type of `sum_is_five`.
+
+```bash
+(
+    cd antt-hello
+    proof_cache="$(mktemp -d)"
+    ANTT_CACHE_DIR="$proof_cache" "$ANTT_TOOLS/antt" check src
+    "$ANTT_TOOLS/antt-core" --show hello_proofs.sum_is_five "$proof_cache"
+)
+```
+
+Look for the checked item count and the type of `hello_proofs.sum_is_five`. [AnTT primer](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/docs/primer.md) · [Core checker reference](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/docs/core-checker.md)
 
 ## Build provenance
 
