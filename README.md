@@ -2,6 +2,69 @@
 
 An unofficial, prebuilt distribution of Anthropic's Rattle research preview for **x86-64 Linux with AVX2**, including WSL 2 on compatible hardware. It includes the Rattle compiler, matching source tree and standard library, Bazelisk, and a Hello World project. The bundled tools build Rattle programs without first bootstrapping the compiler.
 
+[Downloads](#downloads) · [Step-by-step tutorial](examples/README.md)
+
+## Hello World examples
+
+### Rattle program
+
+```rust
+#[unconfined]
+fn main() {
+    println!("Hello, world!");
+}
+```
+
+Source and Bazel configuration are in [`examples/rattle-hello`](examples/rattle-hello/).
+
+#### Run on Linux or WSL 2
+
+Download the Linux kit, then run the bundled executable. It prints `Hello, world!` offline.
+
+```bash
+tar -xzf rattle-kit-3237c1496-linux-amd64.tar.gz
+cd rattle-kit-3237c1496
+./bin/hello
+```
+
+From the same directory, rebuild and run the example with the included compiler.
+
+```bash
+(cd rattle-hello && ../bin/bazel run //:hello)
+```
+
+The first build downloads Bazel and its dependencies and checks the standard library. The kit pins Bazel **9.3.1**. The upstream quick start calls for GCC, 16 GiB of memory, and about 10 GB of disk space. [Upstream quick start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#getting-started)
+
+### AnTT proofs
+
+This example proves that `2 + 3 = 5` by reduction and that addition commutes by applying the standard library's `add_comm` lemma.
+
+```text
+from std.Nat use ℕ, add_comm, ◌+◌
+from std.Path use ◌≡◌, refl
+
+pub sum : ℕ
+sum = 2 + 3
+
+pub sum_is_five : sum ≡ 5
+unfolding sum
+sum_is_five = refl
+
+pub commutes : (n m : ℕ) → n + m ≡ m + n
+commutes n m = add_comm n m
+```
+
+From the extracted kit directory, copy the [AnTT project](examples/antt-hello/) from this repository, then build the standalone checker with rustup and a C compiler. The kit includes the pinned AnTT source and standard library.
+
+```bash
+git clone https://github.com/blackomw/rattle-prebuilt.git
+cp -R rattle-prebuilt/examples/antt-hello .
+(cd rattle/antt && cargo build --locked --release -p antt)
+(cd antt-hello && ../rattle/antt/target/release/antt check --no-cache src)
+```
+
+The checker should admit **3 declarations with 0 rejected and 0 holes**. The [full tutorial](examples/README.md#3-check-your-first-antt-proofs) also shows how to evaluate `sum`, read a type error, and recheck a proof with `antt-core`.
+
 ## Downloads
 
 | File | Use | Size |
@@ -11,40 +74,6 @@ An unofficial, prebuilt distribution of Anthropic's Rattle research preview for 
 | [SHA256SUMS](https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/SHA256SUMS) | Verify either downloaded archive | |
 
 Download the files from [Releases](https://github.com/blackomw/rattle-prebuilt/releases). Keep `SHA256SUMS` next to the downloaded archive and run `sha256sum --ignore-missing -c SHA256SUMS` in Linux or WSL.
-
-## Run on Linux or WSL 2
-
-```bash
-tar -xzf rattle-kit-3237c1496-linux-amd64.tar.gz
-cd rattle-kit-3237c1496
-./bin/hello
-```
-
-The prebuilt program runs offline and prints:
-
-```text
-Hello, world!
-```
-
-### Hello World source
-
-The kit includes this example at `rattle-hello/src/main.rt`. Follow the [Hello World tutorial](examples/README.md) for the complete [Rattle project](examples/rattle-hello/) and the [AnTT arithmetic proofs](examples/antt-hello/src/Lib.antt).
-
-```rust
-#[unconfined]
-fn main() {
-    println!("Hello, world!");
-}
-```
-
-To rebuild and run the example, start from the extracted kit directory.
-
-```bash
-cd rattle-hello
-../bin/bazel run //:hello
-```
-
-The first build needs network access to download Bazel and its dependencies. It also checks the standard library. The upstream quick start calls for GCC, 16 GiB of memory, and about 10 GB of disk space. Bazelisk uses the bundled `.bazelversion`, which pins Bazel **9.3.1**. [Upstream quick start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#getting-started)
 
 ## Run with Docker
 
