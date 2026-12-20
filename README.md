@@ -1,6 +1,6 @@
 # Rattle Prebuilt
 
-An unofficial, prebuilt distribution of Anthropic's Rattle research preview for **x86-64 Linux with AVX2**, including WSL 2 on compatible hardware. It includes the Rattle compiler, matching source tree and standard library, Bazelisk, and a Hello World project. The bundled tools build Rattle programs without first bootstrapping the compiler.
+An unofficial, prebuilt distribution of Anthropic's Rattle research preview for **x86-64 Linux with AVX2**, including WSL 2 on compatible hardware. It includes the Rattle compiler, matching source tree and standard library, Bazelisk, a runnable Hello World project, and a standalone AnTT proof walkthrough. The bundled tools build Rattle programs without first bootstrapping the compiler.
 
 [Downloads](#downloads) · [Run Hello World](#2-run-hello-world-with-rattle) · [Check the AnTT proofs](#3-check-your-first-antt-proofs)
 
